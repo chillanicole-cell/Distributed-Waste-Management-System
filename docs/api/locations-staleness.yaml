@@ -1,0 +1,66 @@
+openapi: 3.1.0
+info:
+  title: Locations Service - Staleness (Feature 23)
+  version: 0.1.0
+  description: >
+    Exposes whether a waste report is stale (no update for longer than the TTL).
+    A scheduled job sets the flag; the map service uses it to grey out old reports.
+    Objective 1.
+
+paths:
+  /reports:
+    get:
+      summary: List waste reports, optionally filtered by staleness
+      parameters:
+        - name: stale
+          in: query
+          required: false
+          description: true = only stale reports, false = only fresh reports
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReportStaleness"
+
+  /staleness/config:
+    get:
+      summary: Current staleness settings
+      responses:
+        "200":
+          description: Current TTL
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ttl_days]
+                properties:
+                  ttl_days:
+                    type: integer
+                    default: 7
+                    description: Days without an update before a report becomes stale
+
+components:
+  schemas:
+    ReportStaleness:
+      type: object
+      required: [id, updated_at, is_stale]
+      properties:
+        id:
+          type: string
+          format: uuid
+        updated_at:
+          type: string
+          format: date-time
+        is_stale:
+          type: boolean
+          description: true when updated_at is older than the TTL
+        stale_since:
+          type: [string, "null"]
+          format: date-time
+          description: when the report became stale, or null if it is fresh
