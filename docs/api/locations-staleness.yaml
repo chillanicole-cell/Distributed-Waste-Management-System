@@ -29,7 +29,8 @@ info:
        This draft uses `updated_at`.
     2. Is a computed flag acceptable for Feature 23, which the catalogue lists as a
        scheduled job?
-    3. Should the TTL be per district (`tenant_id`) instead of global?
+    3. Should the TTL be per district (`tenant_id`) instead of global? If it is per district,
+       it must come from the tenant's settings on the server, never from a client parameter.
 
     **Owner:** Feature 23 / IMP. **Depends on:** Feature 18 (`waste_reports` table),
     Feature 21 (schema).
